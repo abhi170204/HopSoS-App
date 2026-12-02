@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        html, body, #map { margin: 0; padding: 0; height: 100%; width: 100%; background: #0B0E14; }
+        .pin-dot { width: 14px; height: 14px; background: #D92D20; border: 2.5px solid #FFFFFF; border-radius: 50%; box-shadow: 0 0 0 4px rgba(217,45,32,0.3); }
+    </style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+    const map = L.map('map', { zoomControl: false }).setView([22.5726, 88.3639], 14);
+    const lightTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 });
+    const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 });
+    let currentLayer = darkTiles.addTo(map);
+
+    const renderedIds = new Set();
+    const icon = L.divIcon({ className: '', html: '<div class="pin-dot"></div>', iconSize: [18, 18] });
+
+    function setMapTheme(mode) {
+      map.removeLayer(currentLayer);
+      currentLayer = (mode === 'dark' ? darkTiles : lightTiles).addTo(map);
+    }
+
+    function plotPin(id, lat, lng, label, hops) {
+      if (renderedIds.has(id)) return;
+      renderedIds.add(id);
+      L.marker([lat, lng], { icon }).addTo(map)
+        .bindPopup(`<b>${label}</b><br/><small>Hops: ${hops}</small>`);
+      map.setView([lat, lng], 15);
+    }
+</script>
+</body>
+</html>
